@@ -1,7 +1,6 @@
 package com.assurance.dao;
 
 import org.hibernate.Session;
-import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 import com.assurance.model.Utilisateur;
 import com.assurance.util.HibernateUtil;
