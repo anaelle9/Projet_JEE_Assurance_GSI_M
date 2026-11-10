@@ -41,4 +41,30 @@ public class PaiementDAO
     public List<Paiement> findPaiementsEnAttente() {
         return findByStatut(StatutPaiement.EN_ATTENTE);
     }
+
+    // Un paiement avec son contrat, son client et son type chargés (pour la quittance)
+    public Paiement findByIdAvecContrat(Long id) {
+        try (Session session = getSession()) {
+            return session.createQuery(
+                    "select p from Paiement p join fetch p.contrat c "
+                  + "join fetch c.client join fetch c.typeAssurance where p.id = :id",
+                    Paiement.class)
+                .setParameter("id", id)
+                .uniqueResult();
+        }
+    }
+
+    // Paiements d'un statut donné, avec contrat et client chargés (pour la gestion des remboursements)
+    public List<Paiement> findByStatutAvecContrat(StatutPaiement statut) {
+        try (Session session = getSession()) {
+            return session.createQuery(
+                    "select p from Paiement p join fetch p.contrat c "
+                  + "join fetch c.client join fetch c.typeAssurance "
+                  + "where p.statut = :statut order by p.datePaiement desc",
+                    Paiement.class)
+                .setParameter("statut", statut)
+                .getResultList();
+        }
+    }
+
 }
