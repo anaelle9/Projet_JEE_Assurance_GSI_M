@@ -39,6 +39,13 @@ public class AuthFilter implements Filter {
         }
 
         Role role = currentUser.getRole();
+        if (role == null) {
+            if (session != null) {
+                session.invalidate();
+            }
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
 
         // 2. Contrôle de cloisonnement par rôle
         if (path.startsWith("/admin") && role != Role.ADMIN) {
@@ -55,6 +62,11 @@ public class AuthFilter implements Filter {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "Accès réservé aux clients.");
             return;
         }
+
+        // 3. En-têtes anti-cache (empêche le retour arrière après déconnexion)
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
 
         // Accès autorisé
         chain.doFilter(request, response);
