@@ -11,53 +11,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Remboursements - Assurance</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f8fafc; color: #1e293b; }
-        h1 { font-size: 1.4em; }
-        .flash { padding: 10px; background: #e8f0fe; border-left: 4px solid #1a73e8; margin-bottom: 12px; }
-        table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.9em; }
-        th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        th { background: #eef1f5; }
-        button { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; color: #fff; background: #7b1fa2; }
-    </style>
+    <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
-    <h1>Remboursements</h1>
-    <p><a href="<%= ctx %>/dashboard">&larr; Retour au tableau de bord</a></p>
+    <header class="navbar">
+        <a class="navbar-brand" href="<%= ctx %>/dashboard">Portail Assurance</a>
+        <nav class="nav-links">
+            <a href="<%= ctx %>/dashboard">Tableau de bord</a>
+            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
+        </nav>
+    </header>
 
-    <% if (flash != null) { %>
-        <div class="flash"><%= flash %></div>
-    <% } %>
+    <main class="container">
+        <section class="card">
+            <div class="actions">
+                <h2 style="margin-bottom: 0; flex: 1;">Remboursements</h2>
+                <a class="btn-primary" href="<%= ctx %>/agent/paiements">Voir tous les paiements</a>
+            </div>
 
-    <p>Paiements validés pouvant être remboursés :</p>
-    <table>
-        <thead>
-            <tr>
-                <th>Référence</th>
-                <th>Client</th>
-                <th>Contrat</th>
-                <th>Montant</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        <% if (paiements == null || paiements.isEmpty()) { %>
-            <tr><td colspan="5">Aucun paiement validé.</td></tr>
-        <% } else { for (Paiement p : paiements) { %>
-            <tr>
-                <td><%= p.getIdentifiantTransaction() %></td>
-                <td><%= p.getContrat().getClient().getPrenom() %> <%= p.getContrat().getClient().getNom() %></td>
-                <td><%= p.getContrat().getNumeroContrat() %></td>
-                <td><%= p.getMontant() %> €</td>
-                <td>
-                    <form method="post" action="<%= ctx %>/agent/remboursements">
-                        <input type="hidden" name="id" value="<%= p.getId() %>">
-                        <button type="submit">Rembourser</button>
-                    </form>
-                </td>
-            </tr>
-        <% } } %>
-        </tbody>
-    </table>
+            <% if (flash != null) { %>
+                <div class="alert alert-success"><%= flash %></div>
+            <% } %>
+
+            <p class="muted" style="margin-bottom: 12px;">Paiements validés pouvant être remboursés :</p>
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Client</th>
+                        <th>Contrat</th>
+                        <th>Montant</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <% if (paiements == null || paiements.isEmpty()) { %>
+                    <tr><td colspan="5" class="muted">Aucun paiement validé.</td></tr>
+                <% } else { for (Paiement p : paiements) { %>
+                    <tr>
+                        <td><%= p.getIdentifiantTransaction() %></td>
+                        <td><%= p.getContrat().getClient().getPrenom() %> <%= p.getContrat().getClient().getNom() %></td>
+                        <td><%= p.getContrat().getNumeroContrat() %></td>
+                        <td><%= p.getMontant() %> €</td>
+                        <td>
+                            <form method="post" action="<%= ctx %>/agent/remboursements">
+                                <input type="hidden" name="id" value="<%= p.getId() %>">
+                                <button type="submit" class="btn-danger">Rembourser</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% } } %>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

@@ -1,6 +1,7 @@
 package com.assurance.controller;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +16,12 @@ import jakarta.servlet.http.HttpSession;
 import com.assurance.dao.ContratDAO;
 import com.assurance.dao.PaiementDAO;
 import com.assurance.model.Contrat;
+import com.assurance.model.ModePaiement;
 import com.assurance.model.Paiement;
 import com.assurance.model.Utilisateur;
 
 /**
- * Suivi des paiements du client connecté, contrat par contrat.
+ * Suivi des paiements du client connecté, contrat par contrat, et création d'un paiement.
  * Protégée par AuthFilter (/client/*) : seul un client y accède.
  */
 @WebServlet("/client/paiements")
@@ -47,7 +49,56 @@ public class PaiementServlet extends HttpServlet {
 
         request.setAttribute("contrats", contrats);
         request.setAttribute("paiementsParContrat", paiementsParContrat);
+
+        // Message affiché après un paiement (lu puis effacé)
+        request.setAttribute("flashMessage", session.getAttribute("flashMessage"));
+        session.removeAttribute("flashMessage");
+
         request.getRequestDispatcher("/WEB-INF/views/client/paiements.jsp")
                .forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+        Utilisateur client = (Utilisateur) session.getAttribute("currentUser");
+
+        String message;
+        try {
+            Long contratId = Long.valueOf(request.getParameter("contratId"));
+            double montant = Double.parseDouble(request.getParameter("montant"));
+            ModePaiement mode = ModePaiement.valueOf(request.getParameter("mode"));
+
+            // Le contrat doit appartenir au client connecté
+            Contrat contrat = null;
+            for (Contrat c : contratDAO.findByClientId(client.getId())) {
+                if (c.getId().equals(contratId)) {
+                    contrat = c;
+                    break;
+                }
+            }
+
+            if (contrat == null) {
+                message = "Contrat introuvable.";
+            } else if (montant <= 0) {
+                message = "Le montant doit être positif.";
+            } else {
+                // Création du paiement, puis validation immédiate (paiement simulé)
+                Paiement paiement = new Paiement("PAY-" + System.currentTimeMillis(),
+                        montant, LocalDate.now(), mode, contrat);
+                paiement = paiementDAO.save(paiement);
+                paiement.validerPaiement();
+                paiementDAO.update(paiement);
+                message = "Paiement " + paiement.getIdentifiantTransaction()
+                        + " de " + montant + " € enregistré.";
+            }
+        } catch (IllegalArgumentException | NullPointerException e) {
+            message = "Données de paiement invalides.";
+        }
+
+        session.setAttribute("flashMessage", message);
+        response.sendRedirect(request.getContextPath() + "/client/paiements");
     }
 }
