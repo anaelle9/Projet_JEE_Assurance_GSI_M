@@ -45,12 +45,10 @@ public class ClientServlet extends HttpServlet {
         String path = request.getServletPath();
 
         if ("/client/souscrire".equals(path)) {
-            // Charger le catalogue des types d'assurance avec leurs garanties
             List<TypeAssurance> typesAssurance = typeAssuranceDAO.findAllWithGaranties();
             request.setAttribute("typesAssurance", typesAssurance);
             request.getRequestDispatcher("/WEB-INF/views/souscrire.jsp").forward(request, response);
         } else {
-            // Affichage par défaut : /client/contrats
             List<Contrat> contrats = contratDAO.findByClientId(currentUser.getId());
             request.setAttribute("contrats", contrats);
             request.getRequestDispatcher("/WEB-INF/views/contrats.jsp").forward(request, response);
@@ -90,7 +88,6 @@ public class ClientServlet extends HttpServlet {
                     return;
                 }
 
-                // Création du nouveau contrat
                 LocalDate dateDebut = LocalDate.now();
                 LocalDate dateFin = dateDebut.plusMonths(dureeMois);
                 String numeroContrat = "CTR-" + LocalDate.now().getYear() + "-"
@@ -106,21 +103,38 @@ public class ClientServlet extends HttpServlet {
                 );
                 nouveauContrat.setStatut(StatutContrat.EN_ATTENTE);
 
-                // Copier les garanties incluses dans ce type d'assurance
                 if (typeAssurance.getGaranties() != null) {
                     nouveauContrat.setGaranties(new ArrayList<>(typeAssurance.getGaranties()));
                 }
 
                 contratDAO.save(nouveauContrat);
-
-                // Redirection PRG (Post-Redirect-Get) avec message de confirmation
-                response.sendRedirect(request.getContextPath() + "/client/contrats?souscription=success");
+                response.sendRedirect(request.getContextPath() + "/client/contrats?msg=souscription_ok");
 
             } catch (NumberFormatException e) {
                 request.setAttribute("errorMessage", "Paramètres de souscription invalides.");
                 request.setAttribute("typesAssurance", typeAssuranceDAO.findAllWithGaranties());
                 request.getRequestDispatcher("/WEB-INF/views/souscrire.jsp").forward(request, response);
             }
+        } else if ("/client/contrats".equals(path)) {
+            String action = request.getParameter("action");
+            String contratIdParam = request.getParameter("contratId");
+
+            if ("resilier".equals(action) && contratIdParam != null) {
+                try {
+                    Long contratId = Long.parseLong(contratIdParam);
+                    Contrat contrat = contratDAO.findById(contratId);
+
+                    if (contrat != null && contrat.getClient() != null
+                            && contrat.getClient().getId().equals(currentUser.getId())) {
+                        contrat.resilier();
+                        contratDAO.update(contrat);
+                        response.sendRedirect(request.getContextPath() + "/client/contrats?msg=resiliation_ok");
+                        return;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            response.sendRedirect(request.getContextPath() + "/client/contrats");
         }
     }
 }
