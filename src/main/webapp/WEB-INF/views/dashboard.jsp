@@ -218,6 +218,9 @@
                     <a href="<%= ctx %>/agent/remboursements" class="btn-action btn-action-secondary">
                         Accès remboursements
                     </a>
+                    <a href="<%= ctx %>/agent/sinistres" class="btn-action btn-action-secondary">
+                        Accès sinistres
+                    </a>
                 <% } %>
 
             </div>

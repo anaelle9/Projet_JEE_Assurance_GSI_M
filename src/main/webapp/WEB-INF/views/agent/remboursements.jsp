@@ -18,6 +18,7 @@
         <a class="navbar-brand" href="<%= ctx %>/dashboard">Portail Assurance</a>
         <nav class="nav-links">
             <a href="<%= ctx %>/dashboard">Tableau de bord</a>
+            <a href="<%= ctx %>/agent/sinistres">Sinistres</a>
             <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
         </nav>
     </header>

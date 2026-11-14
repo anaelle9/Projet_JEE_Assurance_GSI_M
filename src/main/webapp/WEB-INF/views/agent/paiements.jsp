@@ -18,6 +18,7 @@
         <nav class="nav-links">
             <a href="<%= ctx %>/agent/remboursements">Remboursements</a>
             <a href="<%= ctx %>/dashboard">Tableau de bord</a>
+            <a href="<%= ctx %>/agent/sinistres">Sinistres</a>
             <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
         </nav>
     </header>
