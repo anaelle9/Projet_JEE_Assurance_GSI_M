@@ -272,3 +272,60 @@ dd {
         box-shadow: none;
     }
 }
+
+/* ===== Sinistres (membre 3) : badges de statut et grille d'infos du tableau de bord ===== */
+.badge-DECLARE {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+.badge-EN_ANALYSE {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+.badge-ACCEPTE {
+    background-color: #dcfce7;
+    color: #166534;
+}
+.badge-REFUSE {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+.badge-INDEMNISE {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.info-item {
+    display: block;
+    background-color: #f8fafc;
+    border: 1px solid #f1f5f9;
+    padding: 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+}
+a.info-item:hover {
+    border-color: #cbd5e1;
+}
+.info-item.active {
+    background-color: #e0e7ff;
+    border-color: #c7d2fe;
+}
+.info-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.info-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+}
