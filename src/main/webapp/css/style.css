@@ -1,4 +1,4 @@
-/* Style commun des pages du membre 5 : reprend le design de la page de connexion */
+/* Charte commune du portail : reprend les couleurs et formes du tableau de bord */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -6,13 +6,13 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 body {
-    background-color: #f0f2f5;
-    color: #1a1a1a;
+    background-color: #f8fafc;
+    color: #1e293b;
     min-height: 100vh;
 }
 .navbar {
     background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
     padding: 16px 32px;
     display: flex;
     justify-content: space-between;
@@ -23,7 +23,7 @@ body {
 .navbar-brand {
     font-size: 18px;
     font-weight: 700;
-    color: #1a1a1a;
+    color: #0f172a;
     text-decoration: none;
 }
 .nav-links {
@@ -42,35 +42,44 @@ body {
     text-decoration: underline;
 }
 .btn-logout {
-    background-color: #fde8e8;
-    color: #c81e1e;
-    border: 1px solid #f8b4b4;
-    padding: 8px 14px;
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 8px 16px;
     border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-block;
+    transition: all 0.2s ease-in-out;
+}
+.btn-logout:hover {
+    background-color: #dc2626;
+    color: #ffffff;
 }
 .container {
-    max-width: 960px;
-    margin: 32px auto;
-    padding: 0 16px;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
 }
 .card {
     background: #ffffff;
     border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
     padding: 28px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     margin-bottom: 24px;
 }
 .card h2 {
     font-size: 20px;
     font-weight: 700;
+    color: #0f172a;
     margin-bottom: 16px;
 }
 .card h3 {
     font-size: 16px;
     font-weight: 700;
-    color: #374151;
+    color: #334155;
     margin: 20px 0 10px;
 }
 .alert {
@@ -81,14 +90,14 @@ body {
     line-height: 1.4;
 }
 .alert-success {
-    background-color: #def7ec;
-    color: #03543f;
-    border: 1px solid #bcf0da;
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
 }
 .alert-error {
-    background-color: #fde8e8;
-    color: #c81e1e;
-    border: 1px solid #f8b4b4;
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
 }
 .form-row {
     display: flex;
@@ -106,13 +115,13 @@ body {
 .form-group label {
     font-size: 13px;
     font-weight: 600;
-    color: #374151;
+    color: #334155;
 }
 .form-control {
     width: 100%;
-    padding: 11px 13px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
     font-size: 14px;
     outline: none;
     background: #ffffff;
@@ -122,46 +131,57 @@ body {
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
-.btn-primary {
+/* Boutons : mêmes formes et couleurs que .btn-action du tableau de bord */
+.btn-primary,
+.btn-action {
+    display: inline-flex;
+    align-items: center;
     background-color: #2563eb;
     color: #ffffff;
     border: none;
-    padding: 11px 18px;
-    border-radius: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s;
 }
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-action:hover {
     background-color: #1d4ed8;
+}
+.btn-secondary,
+.btn-action-secondary {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-secondary:hover,
+.btn-action-secondary:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
 }
 .btn-danger {
     background-color: #dc2626;
     color: #ffffff;
     border: none;
     padding: 8px 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 .btn-danger:hover {
     background-color: #b91c1c;
-}
-.btn-secondary {
-    display: inline-block;
-    background: #f3f4f6;
-    color: #374151;
-    border: 1px solid #d1d5db;
-    padding: 9px 16px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-}
-.btn-secondary:hover {
-    background: #e5e7eb;
 }
 .table-wrap {
     overflow-x: auto;
@@ -173,36 +193,37 @@ table {
 }
 th, td {
     padding: 10px 12px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
     text-align: left;
     vertical-align: middle;
 }
 th {
-    background: #f9fafb;
-    color: #374151;
+    background: #f8fafc;
+    color: #334155;
     font-weight: 600;
 }
 .badge {
     display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
+    padding: 4px 10px;
+    border-radius: 12px;
     font-size: 12px;
     font-weight: 700;
 }
 .badge-VALIDE {
-    background: #def7ec;
-    color: #03543f;
+    background-color: #dcfce7;
+    color: #166534;
 }
 .badge-EN_ATTENTE {
-    background: #fef3c7;
+    background-color: #fef3c7;
     color: #92400e;
 }
-.badge-ECHOUE, .badge-REMBOURSE {
-    background: #fde8e8;
-    color: #c81e1e;
+.badge-ECHOUE,
+.badge-REMBOURSE {
+    background-color: #fee2e2;
+    color: #dc2626;
 }
 .muted {
-    color: #6b7280;
+    color: #64748b;
     font-size: 14px;
 }
 .actions {
@@ -223,7 +244,7 @@ dl {
 }
 dt {
     font-weight: 600;
-    color: #374151;
+    color: #334155;
 }
 dd {
     margin: 0;
