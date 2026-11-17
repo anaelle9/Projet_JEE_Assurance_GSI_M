@@ -23,7 +23,7 @@
         </nav>
     </header>
 
-    <main class="container">
+    <main class="container wide">
         <section class="card">
             <h2>Tous les paiements</h2>
             <div class="table-wrap">
