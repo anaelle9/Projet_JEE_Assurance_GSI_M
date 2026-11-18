@@ -51,29 +51,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion des sinistres - Assurance</title>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
-    <style>
-        .page-title { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-        .page-subtitle { font-size: 14px; color: #64748b; margin-bottom: 24px; }
-        .header-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
-        tr.ligne-active td { background-color: #eef2ff; }
-        .btn-small { padding: 6px 12px; font-size: 13px; }
-        .texte-bloc {
-            white-space: pre-line; font-size: 14px; line-height: 1.5; color: #334155;
-            background-color: #f8fafc; border: 1px solid #f1f5f9; border-radius: 8px;
-            padding: 14px 16px; margin-bottom: 8px;
-        }
-        .decision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
-        .decision { border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-        .decision h3 { margin: 0; }
-        .decision-ok { border-top: 4px solid #16a34a; }
-        .decision-ko { border-top: 4px solid #dc2626; }
-        .decision button { align-self: flex-start; }
-        textarea.form-control { resize: vertical; font-family: inherit; }
-        .empty-state {
-            text-align: center; padding: 36px 16px; color: #64748b; font-size: 15px;
-            background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;
-        }
-    </style>
 </head>
 <body>
     <header class="navbar">

@@ -1,205 +1,184 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.assurance.model.Utilisateur" %>
 <%@ page import="com.assurance.model.Role" %>
-
+<%
+    String ctx = request.getContextPath();
+    @SuppressWarnings("unchecked")
+    List<Utilisateur> utilisateurs = (List<Utilisateur>) request.getAttribute("utilisateurs");
+    Utilisateur utilisateurAModifier = (Utilisateur) request.getAttribute("utilisateurAModifier");
+%>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Gestion des utilisateurs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des utilisateurs - Portail Assurance</title>
+    <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
-    <h1>Administration - Utilisateurs</h1>
+    <nav class="navbar">
+        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
+            <a href="<%= ctx %>/admin/utilisateurs" class="nav-link active">Utilisateurs</a>
+            <a href="<%= ctx %>/admin/assurances" class="nav-link">Assurances</a>
+            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
+        </div>
+    </nav>
 
-    <h2>Liste des utilisateurs</h2>
+    <div class="container wide">
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Administration des utilisateurs</h1>
+                    <p class="page-subtitle">Gérez les comptes clients, agents et administrateurs</p>
+                </div>
+                <a href="<%= ctx %>/admin/assurances" class="btn-action btn-action-secondary">Gérer les assurances</a>
+            </div>
 
-    <%
-        List<Utilisateur> utilisateurs =
-            (List<Utilisateur>) request.getAttribute("utilisateurs");
+            <% if (utilisateurs != null && !utilisateurs.isEmpty()) { %>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% for (Utilisateur user : utilisateurs) { %>
+                                <tr>
+                                    <td><%= user.getId() %></td>
+                                    <td><strong><%= user.getNom() %></strong></td>
+                                    <td><%= user.getPrenom() %></td>
+                                    <td><%= user.getEmail() %></td>
+                                    <td><span class="role-badge"><%= user.getRole() %></span></td>
+                                    <td>
+                                        <div class="action-links">
+                                            <a href="<%= ctx %>/admin/utilisateurs?action=modifier&id=<%= user.getId() %>"
+                                               class="btn-action-secondary btn-small">Modifier</a>
+                                            <% if (user.getRole() != Role.ADMIN) { %>
+                                                <form action="<%= ctx %>/admin/utilisateurs" method="post" style="display:inline;"
+                                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cet utilisateur ?');">
+                                                    <input type="hidden" name="action" value="supprimerUtilisateur">
+                                                    <input type="hidden" name="id" value="<%= user.getId() %>">
+                                                    <button type="submit" class="btn-resilier">Supprimer</button>
+                                                </form>
+                                            <% } %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="empty-state">Aucun utilisateur trouvé.</div>
+            <% } %>
+        </div>
 
-        if (utilisateurs != null && !utilisateurs.isEmpty()) {
-    %>
-
-    <table border="1" cellpadding="10">
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Prenom</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Actions</th>
-        </tr>
-
-        <% for (Utilisateur user : utilisateurs) { %>
-        <tr>
-            <td><%= user.getId() %></td>
-            <td><%= user.getNom() %></td>
-            <td><%= user.getPrenom() %></td>
-            <td><%= user.getEmail() %></td>
-            <td><%= user.getRole() %></td>
-
-            <td>
-                <a href="<%= request.getContextPath() %>/admin/utilisateurs?action=modifier&id=<%= user.getId() %>">
-                    Modifier
-                </a>
-
-                <% if (user.getRole() != Role.ADMIN) { %>
-                    
-				<form action="<%= request.getContextPath() %>/admin/utilisateurs"
-				      method="post"
-				      style="display:inline;"
-				      onsubmit="return confirm('Voulez-vous vraiment supprimer cet utilisateur ?');">
-				
-				    <input type="hidden" name="action" value="supprimerUtilisateur">
-				    <input type="hidden" name="id" value="<%= user.getId() %>">
-				
-				    <button type="submit">Supprimer</button>
-				</form>
-
-                <% } %>
-            </td>
-        </tr>
+        <% if (utilisateurAModifier != null) { %>
+            <div class="card">
+                <h2>Modifier un utilisateur</h2>
+                <form action="<%= ctx %>/admin/utilisateurs" method="post">
+                    <input type="hidden" name="action" value="modifierUtilisateur">
+                    <input type="hidden" name="id" value="<%= utilisateurAModifier.getId() %>">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" name="nom" class="form-control" value="<%= utilisateurAModifier.getNom() %>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Prénom</label>
+                            <input type="text" name="prenom" class="form-control" value="<%= utilisateurAModifier.getPrenom() %>" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control" value="<%= utilisateurAModifier.getEmail() %>" required>
+                        </div>
+                    </div>
+                    <div class="action-links">
+                        <button type="submit" class="btn-action">Enregistrer les modifications</button>
+                        <a href="<%= ctx %>/admin/utilisateurs" class="btn-action-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
         <% } %>
-    </table>
 
-    <% } else { %>
-        <p>Aucun utilisateur trouve.</p>
-    <% } %>
+        <div class="card">
+            <h2>Ajouter un client</h2>
+            <form action="<%= ctx %>/admin/utilisateurs" method="post">
+                <input type="hidden" name="action" value="ajouterClient">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" name="prenom" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" name="motDePasse" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="text" name="telephone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" name="adresse" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Numéro de sécurité sociale</label>
+                        <input type="text" name="numeroSecuriteSociale" class="form-control">
+                    </div>
+                </div>
+                <button type="submit" class="btn-action">Ajouter le client</button>
+            </form>
+        </div>
 
-
-    <hr>
-
-    <h2>Ajouter un client</h2>
-
-    <form action="<%= request.getContextPath() %>/admin/utilisateurs"
-          method="post">
-
-        <input type="hidden" name="action" value="ajouterClient">
-
-        <p>
-            Nom :
-            <input type="text" name="nom" required>
-        </p>
-
-        <p>
-            Prenom :
-            <input type="text" name="prenom" required>
-        </p>
-
-        <p>
-            Email :
-            <input type="email" name="email" required>
-        </p>
-
-        <p>
-            Mot de passe :
-            <input type="password" name="motDePasse" required>
-        </p>
-
-        <p>
-            Telephone :
-            <input type="text" name="telephone">
-        </p>
-
-        <p>
-            Adresse :
-            <input type="text" name="adresse">
-        </p>
-
-        <p>
-            Numero de securite sociale :
-            <input type="text" name="numeroSecuriteSociale">
-        </p>
-
-        <button type="submit">Ajouter le client</button>
-
-    </form>
-
-
-    <%
-        Utilisateur utilisateurAModifier =
-            (Utilisateur) request.getAttribute("utilisateurAModifier");
-
-        if (utilisateurAModifier != null) {
-    %>
-
-    <hr>
-
-    <h2>Modifier un utilisateur</h2>
-
-    <form action="<%= request.getContextPath() %>/admin/utilisateurs"
-          method="post">
-
-        <input type="hidden" name="action" value="modifierUtilisateur">
-
-        <input type="hidden" name="id"
-               value="<%= utilisateurAModifier.getId() %>">
-
-        <p>
-            Nom :
-            <input type="text" name="nom"
-                   value="<%= utilisateurAModifier.getNom() %>" required>
-        </p>
-
-        <p>
-            Prenom :
-            <input type="text" name="prenom"
-                   value="<%= utilisateurAModifier.getPrenom() %>" required>
-        </p>
-
-        <p>
-            Email :
-            <input type="email" name="email"
-                   value="<%= utilisateurAModifier.getEmail() %>" required>
-        </p>
-
-        <button type="submit">Enregistrer les modifications</button>
-
-    </form>
-
-    <% } %>
-    
-	<hr>
-	
-	<h2>Ajouter un agent</h2>
-	
-	<form action="<%= request.getContextPath() %>/admin/utilisateurs"
-	      method="post">
-	
-	    <input type="hidden" name="action" value="ajouterAgent">
-	
-	    <p>
-	        Nom :
-	        <input type="text" name="nom" required>
-	    </p>
-	
-	    <p>
-	        Prenom :
-	        <input type="text" name="prenom" required>
-	    </p>
-	
-	    <p>
-	        Email :
-	        <input type="email" name="email" required>
-	    </p>
-	
-	    <p>
-	        Mot de passe :
-	        <input type="password" name="motDePasse" required>
-	    </p>
-	
-	    <p>
-	        Matricule :
-	        <input type="text" name="matricule" required>
-	    </p>
-	
-	    <button type="submit">Ajouter l'agent</button>
-	
-	</form>
-	    
+        <div class="card">
+            <h2>Ajouter un agent</h2>
+            <form action="<%= ctx %>/admin/utilisateurs" method="post">
+                <input type="hidden" name="action" value="ajouterAgent">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nom</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prénom</label>
+                        <input type="text" name="prenom" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" name="motDePasse" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Matricule</label>
+                        <input type="text" name="matricule" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-action">Ajouter l'agent</button>
+            </form>
+        </div>
+    </div>
 
 </body>
 </html>
