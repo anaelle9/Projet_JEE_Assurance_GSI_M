@@ -1,6 +1,7 @@
-package com.assurance.util;
+package com.assurance.dao;
 
-import com.assurance.dao.ClientDAO;
+import com.assurance.util.HibernateUtil;
+
 import com.assurance.model.Client;
 import com.assurance.model.Role;
 

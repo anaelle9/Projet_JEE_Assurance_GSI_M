@@ -1,12 +1,11 @@
 
-package com.assurance.util;
+package com.assurance.dao;
 
 import java.time.LocalDate;
+
 import java.util.List;
 
-import com.assurance.dao.ContratDAO;
-import com.assurance.dao.SinistreDAO;
-import com.assurance.dao.PaiementDAO;
+import com.assurance.util.HibernateUtil;
 import com.assurance.model.*;
 
 public class TestSinistresPaiementsDAO {
