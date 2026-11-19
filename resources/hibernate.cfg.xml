@@ -7,21 +7,21 @@
     <session-factory>
         <!-- Paramètres JDBC -->
         <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/assurance_db?createDatabaseIfNotExist=true&amp;useSSL=false&amp;serverTimezone=UTC</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/assurance_db?createDatabaseIfNotExist=true&amp;useSSL=false&amp;serverTimezone=UTC&amp;autoReconnect=true&amp;allowPublicKeyRetrieval=true</property>
         <property name="hibernate.connection.username">root</property>
         <property name="hibernate.connection.password">cytech0001</property>
 
         <!-- Dialecte MySQL pour Hibernate 6 -->
         <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
 
-        <!-- Mise a jour automatique de la BDD -->
+        <!-- Mise à jour automatique de la BDD -->
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- Affichage SQL -->
         <property name="hibernate.show_sql">true</property>
         <property name="hibernate.format_sql">true</property>
 
-        <!-- Entites du modele -->
+        <!-- Entités du modèle -->
         <mapping class="com.assurance.model.Utilisateur"/>
         <mapping class="com.assurance.model.Client"/>
         <mapping class="com.assurance.model.Agent"/>

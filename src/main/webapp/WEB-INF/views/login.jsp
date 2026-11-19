@@ -42,6 +42,9 @@
 
             <button type="submit" class="btn-submit">Se connecter</button>
         </form>
+        <p style="text-align: center; margin-top: 15px;">
+            Pas encore de compte ? <a href="${pageContext.request.contextPath}/register">Créer un compte client</a>
+        </p>
     </div>
 
 </body>

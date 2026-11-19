@@ -35,42 +35,63 @@ public abstract class AbstractHibernateDAO<T, ID extends Serializable> implement
 
     @Override
     public T save(T entity) {
+        Session session = getSession();
         Transaction tx = null;
-        try (Session session = getSession()) {
+        try {
             tx = session.beginTransaction();
             session.persist(entity);
             tx.commit();
             return entity;
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
             throw e;
+        } finally {
+            if (session != null && session.isOpen()) {
+                session.close();
+            }
         }
     }
 
     @Override
     public T update(T entity) {
+        Session session = getSession();
         Transaction tx = null;
-        try (Session session = getSession()) {
+        try {
             tx = session.beginTransaction();
             T merged = (T) session.merge(entity);
             tx.commit();
             return merged;
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
             throw e;
+        } finally {
+            if (session != null && session.isOpen()) {
+                session.close();
+            }
         }
     }
 
     @Override
     public void delete(T entity) {
+        Session session = getSession();
         Transaction tx = null;
-        try (Session session = getSession()) {
+        try {
             tx = session.beginTransaction();
             session.remove(session.contains(entity) ? entity : session.merge(entity));
             tx.commit();
         } catch (Exception e) {
-            if (tx != null) tx.rollback();
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
             throw e;
+        } finally {
+            if (session != null && session.isOpen()) {
+                session.close();
+            }
         }
     }
 
