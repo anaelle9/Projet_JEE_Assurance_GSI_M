@@ -14,13 +14,14 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
         super(Contrat.class);
     }
 
-    // Contrats d'un client (client + type chargés pour usage hors session)
+    // Contrats d'un client avec typeAssurance et garanties chargés
     public List<Contrat> findByClientId(Long clientId) {
         try (Session session = getSession()) {
             return session.createQuery(
-                    "select c from Contrat c "
+                    "select distinct c from Contrat c "
                   + "join fetch c.client cl "
                   + "join fetch c.typeAssurance t "
+                  + "left join fetch c.garanties "
                   + "where cl.id = :clientId order by c.dateDebut desc",
                     Contrat.class)
                 .setParameter("clientId", clientId)
@@ -28,7 +29,58 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
         }
     }
 
-    // Contrats actifs à la date du jour
+    // Tous les contrats avec client, type et garanties (pour Agent/Admin)
+    public List<Contrat> findAllWithDetails() {
+        try (Session session = getSession()) {
+            return session.createQuery(
+                    "select distinct c from Contrat c "
+                  + "join fetch c.client cl "
+                  + "join fetch c.typeAssurance t "
+                  + "left join fetch c.garanties "
+                  + "order by c.id desc",
+                    Contrat.class)
+                .getResultList();
+        }
+    }
+
+    // Recherche par numéro de contrat, nom/prénom ou email du client
+    public List<Contrat> rechercher(String motCle) {
+        if (motCle == null || motCle.trim().isEmpty()) {
+            return findAllWithDetails();
+        }
+        String pattern = "%" + motCle.trim().toLowerCase() + "%";
+        try (Session session = getSession()) {
+            return session.createQuery(
+                    "select distinct c from Contrat c "
+                  + "join fetch c.client cl "
+                  + "join fetch c.typeAssurance t "
+                  + "left join fetch c.garanties "
+                  + "where lower(c.numeroContrat) like :q "
+                  + "or lower(cl.nom) like :q "
+                  + "or lower(cl.prenom) like :q "
+                  + "or lower(cl.email) like :q "
+                  + "order by c.id desc",
+                    Contrat.class)
+                .setParameter("q", pattern)
+                .getResultList();
+        }
+    }
+
+    // Contrat avec client, type et garanties chargés
+    public Contrat findByIdWithDetails(Long id) {
+        try (Session session = getSession()) {
+            return session.createQuery(
+                    "select distinct c from Contrat c "
+                  + "join fetch c.client "
+                  + "join fetch c.typeAssurance "
+                  + "left join fetch c.garanties "
+                  + "where c.id = :id",
+                    Contrat.class)
+                .setParameter("id", id)
+                .uniqueResult();
+        }
+    }
+
     public List<Contrat> findContratsActifs() {
         LocalDate today = LocalDate.now();
         try (Session session = getSession()) {
@@ -45,7 +97,6 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
         }
     }
 
-    // Contrats actifs d'un client donné
     public List<Contrat> findContratsActifsByClientId(Long clientId) {
         LocalDate today = LocalDate.now();
         try (Session session = getSession()) {
@@ -80,7 +131,6 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
         }
     }
 
-    // Contrats actifs arrivant à échéance dans les N prochains jours
     public List<Contrat> findContratsExpirantAvant(int jours) {
         LocalDate today = LocalDate.now();
         try (Session session = getSession()) {
@@ -102,21 +152,6 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
                     "from Contrat c where c.numeroContrat = :num", Contrat.class)
                 .setParameter("num", numeroContrat)
                 .uniqueResultOptional();
-        }
-    }
-
-    // Contrat avec client, type et garanties chargés
-    public Contrat findByIdWithDetails(Long id) {
-        try (Session session = getSession()) {
-            return session.createQuery(
-                    "select distinct c from Contrat c "
-                  + "join fetch c.client "
-                  + "join fetch c.typeAssurance "
-                  + "left join fetch c.garanties "
-                  + "where c.id = :id",
-                    Contrat.class)
-                .setParameter("id", id)
-                .uniqueResult();
         }
     }
 }

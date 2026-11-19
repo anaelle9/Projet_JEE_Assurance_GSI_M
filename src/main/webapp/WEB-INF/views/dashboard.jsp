@@ -136,7 +136,10 @@
                 <% } %>
 
                 <% if (role == Role.AGENT) { %>
-                    <a href="<%= ctx %>/agent/remboursements" class="btn-action">
+                    <a href="<%= ctx %>/agent/contrats" class="btn-action">
+                        Gestion des contrats
+                    </a>
+                    <a href="<%= ctx %>/agent/remboursements" class="btn-action btn-action-secondary">
                         Gestion des remboursements
                     </a>
                     <a href="<%= ctx %>/agent/sinistres" class="btn-action btn-action-secondary">
@@ -147,6 +150,9 @@
                 <% if (role == Role.ADMIN) { %>
                     <a href="<%= ctx %>/admin/utilisateurs" class="btn-action">
                         Administration des utilisateurs
+                    </a>
+                    <a href="<%= ctx %>/agent/contrats" class="btn-action btn-action-secondary">
+                        Gestion des contrats
                     </a>
                     <a href="<%= ctx %>/agent/remboursements" class="btn-action btn-action-secondary">
                         Accès remboursements

@@ -119,17 +119,28 @@ public class ClientServlet extends HttpServlet {
             String action = request.getParameter("action");
             String contratIdParam = request.getParameter("contratId");
 
-            if ("resilier".equals(action) && contratIdParam != null) {
+            if (contratIdParam != null) {
                 try {
                     Long contratId = Long.parseLong(contratIdParam);
-                    Contrat contrat = contratDAO.findById(contratId);
+                    Contrat contrat = contratDAO.findByIdWithDetails(contratId);
 
                     if (contrat != null && contrat.getClient() != null
                             && contrat.getClient().getId().equals(currentUser.getId())) {
-                        contrat.resilier();
-                        contratDAO.update(contrat);
-                        response.sendRedirect(request.getContextPath() + "/client/contrats?msg=resiliation_ok");
-                        return;
+
+                        if ("resilier".equals(action)) {
+                            contrat.resilier();
+                            contratDAO.update(contrat);
+                            response.sendRedirect(request.getContextPath() + "/client/contrats?msg=resiliation_ok");
+                            return;
+                        } else if ("renouveler".equals(action)) {
+                            LocalDate base = (contrat.getDateFin() != null && contrat.getDateFin().isAfter(LocalDate.now()))
+                                    ? contrat.getDateFin()
+                                    : LocalDate.now();
+                            contrat.renouveler(base.plusYears(1));
+                            contratDAO.update(contrat);
+                            response.sendRedirect(request.getContextPath() + "/client/contrats?msg=renouvellement_ok");
+                            return;
+                        }
                     }
                 } catch (NumberFormatException ignored) {
                 }
