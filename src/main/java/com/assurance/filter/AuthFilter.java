@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import com.assurance.dao.UtilisateurDAO;
 import com.assurance.model.Role;
 import com.assurance.model.Utilisateur;
 
@@ -38,7 +39,18 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        Role role = currentUser.getRole();
+        // Relire le compte en base a chaque requete protegee :
+        // une session existante ne doit pas contourner une desactivation.
+        Utilisateur compte = new UtilisateurDAO().findById(currentUser.getId());
+        if (compte == null || !compte.isActif()) {
+            session.invalidate();
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        session.setAttribute("currentUser", compte);
+        session.setAttribute("userRole", compte.getRole() == null ? null : compte.getRole().name());
+
+        Role role = compte.getRole();
         if (role == null) {
             if (session != null) {
                 session.invalidate();

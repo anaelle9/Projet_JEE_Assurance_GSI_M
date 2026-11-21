@@ -4,6 +4,8 @@ package com.assurance.controller;
 import java.io.IOException;
 import java.util.List;
 
+import org.hibernate.Session;
+
 import com.assurance.dao.UtilisateurDAO;
 import com.assurance.dao.ClientDAO;
 import com.assurance.dao.AgentDAO;
@@ -12,8 +14,6 @@ import com.assurance.model.Client;
 import com.assurance.model.Agent;
 import com.assurance.model.Role;
 import com.assurance.util.HibernateUtil;
-
-import org.hibernate.Session;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -64,7 +64,9 @@ public class AdminServlet extends HttpServlet {
                     return;
                 }
 
-                request.setAttribute("utilisateurAModifier", utilisateur);
+                request.setAttribute(
+                    "utilisateurAModifier", utilisateur
+                );
 
             } catch (NumberFormatException e) {
                 response.sendError(400, "Identifiant invalide");
@@ -110,14 +112,17 @@ public class AdminServlet extends HttpServlet {
             String motDePasse = request.getParameter("motDePasse");
             String telephone = request.getParameter("telephone");
             String adresse = request.getParameter("adresse");
-            String numeroSS = request.getParameter("numeroSecuriteSociale");
+            String numeroSS =
+                request.getParameter("numeroSecuriteSociale");
 
             if (nom == null || nom.isBlank() ||
                 prenom == null || prenom.isBlank() ||
                 email == null || email.isBlank() ||
                 motDePasse == null || motDePasse.isBlank()) {
 
-                response.sendError(400, "Champs obligatoires manquants");
+                response.sendError(
+                    400, "Champs obligatoires manquants"
+                );
                 return;
             }
 
@@ -127,8 +132,13 @@ public class AdminServlet extends HttpServlet {
             }
 
             Client client = new Client(
-                nom.trim(), prenom.trim(), email.trim(),
-                motDePasse, telephone, adresse, numeroSS
+                nom.trim(),
+                prenom.trim(),
+                email.trim(),
+                motDePasse,
+                telephone,
+                adresse,
+                numeroSS
             );
 
             ClientDAO clientDAO = new ClientDAO();
@@ -150,7 +160,9 @@ public class AdminServlet extends HttpServlet {
                 motDePasse == null || motDePasse.isBlank() ||
                 matricule == null || matricule.isBlank()) {
 
-                response.sendError(400, "Champs obligatoires manquants");
+                response.sendError(
+                    400, "Champs obligatoires manquants"
+                );
                 return;
             }
 
@@ -175,12 +187,16 @@ public class AdminServlet extends HttpServlet {
         else if ("modifierUtilisateur".equals(action)) {
 
             try {
-                Long id = Long.parseLong(request.getParameter("id"));
+                Long id =
+                    Long.parseLong(request.getParameter("id"));
 
-                Utilisateur utilisateur = utilisateurDAO.findById(id);
+                Utilisateur utilisateur =
+                    utilisateurDAO.findById(id);
 
                 if (utilisateur == null) {
-                    response.sendError(404, "Utilisateur introuvable");
+                    response.sendError(
+                        404, "Utilisateur introuvable"
+                    );
                     return;
                 }
 
@@ -192,14 +208,21 @@ public class AdminServlet extends HttpServlet {
                     prenom == null || prenom.isBlank() ||
                     email == null || email.isBlank()) {
 
-                    response.sendError(400, "Champs obligatoires manquants");
+                    response.sendError(
+                        400, "Champs obligatoires manquants"
+                    );
                     return;
                 }
 
-                Utilisateur autre = utilisateurDAO.findByEmail(email.trim());
+                Utilisateur autre =
+                    utilisateurDAO.findByEmail(email.trim());
 
-                if (autre != null && !autre.getId().equals(id)) {
-                    response.sendError(400, "Email deja utilise");
+                if (autre != null &&
+                    !autre.getId().equals(id)) {
+
+                    response.sendError(
+                        400, "Email deja utilise"
+                    );
                     return;
                 }
 
@@ -210,7 +233,52 @@ public class AdminServlet extends HttpServlet {
                 utilisateurDAO.update(utilisateur);
 
             } catch (NumberFormatException e) {
-                response.sendError(400, "Identifiant invalide");
+                response.sendError(
+                    400, "Identifiant invalide"
+                );
+                return;
+            }
+        }
+
+        // DESACTIVER OU REACTIVER UN UTILISATEUR
+        else if ("desactiverUtilisateur".equals(action) ||
+                 "activerUtilisateur".equals(action)) {
+
+            try {
+                Long id =
+                    Long.parseLong(request.getParameter("id"));
+
+                Utilisateur utilisateur =
+                    utilisateurDAO.findById(id);
+
+                if (utilisateur == null) {
+                    response.sendError(
+                        404, "Utilisateur introuvable"
+                    );
+                    return;
+                }
+
+                // Ne pas desactiver les administrateurs
+                if (utilisateur.getRole() == Role.ADMIN) {
+                    response.sendError(
+                        403, "Operation interdite sur un administrateur"
+                    );
+                    return;
+                }
+
+                // true = activer, false = desactiver
+                boolean activer =
+                    "activerUtilisateur".equals(action);
+
+                utilisateur.setActif(activer);
+
+                // Conserver le compte et son historique
+                utilisateurDAO.update(utilisateur);
+
+            } catch (NumberFormatException e) {
+                response.sendError(
+                    400, "Identifiant invalide"
+                );
                 return;
             }
         }
@@ -219,18 +287,24 @@ public class AdminServlet extends HttpServlet {
         else if ("supprimerUtilisateur".equals(action)) {
 
             try {
-                Long id = Long.parseLong(request.getParameter("id"));
+                Long id =
+                    Long.parseLong(request.getParameter("id"));
 
-                Utilisateur utilisateur = utilisateurDAO.findById(id);
+                Utilisateur utilisateur =
+                    utilisateurDAO.findById(id);
 
                 if (utilisateur == null) {
-                    response.sendError(404, "Utilisateur introuvable");
+                    response.sendError(
+                        404, "Utilisateur introuvable"
+                    );
                     return;
                 }
 
                 // Ne jamais supprimer un administrateur
                 if (utilisateur.getRole() == Role.ADMIN) {
-                    response.sendError(403, "Suppression interdite");
+                    response.sendError(
+                        403, "Suppression interdite"
+                    );
                     return;
                 }
 
@@ -238,18 +312,24 @@ public class AdminServlet extends HttpServlet {
                 if (utilisateur instanceof Client) {
 
                     try (Session hibernateSession =
-                            HibernateUtil.getSessionFactory().openSession()) {
+                            HibernateUtil.getSessionFactory()
+                                .openSession()) {
 
-                        Long nombreContrats = hibernateSession.createQuery(
-                            "select count(c) from Contrat c where c.client.id = :id",
-                            Long.class
-                        )
-                        .setParameter("id", utilisateur.getId())
-                        .getSingleResult();
+                        Long nombreContrats =
+                            hibernateSession.createQuery(
+                                "select count(c) from Contrat c "
+                                + "where c.client.id = :id",
+                                Long.class
+                            )
+                            .setParameter("id", utilisateur.getId())
+                            .getSingleResult();
 
                         if (nombreContrats > 0) {
-                            response.sendError(400,
-                                "Impossible de supprimer un client ayant des contrats");
+                            response.sendError(
+                                400,
+                                "Impossible de supprimer un client "
+                                + "ayant des contrats"
+                            );
                             return;
                         }
                     }
@@ -259,19 +339,24 @@ public class AdminServlet extends HttpServlet {
                 if (utilisateur instanceof Agent) {
 
                     try (Session hibernateSession =
-                            HibernateUtil.getSessionFactory().openSession()) {
+                            HibernateUtil.getSessionFactory()
+                                .openSession()) {
 
-                        Long nombreSinistres = hibernateSession.createQuery(
-                            "select count(s) from Sinistre s "
-                            + "where s.agentInstructeur.id = :id",
-                            Long.class
-                        )
-                        .setParameter("id", utilisateur.getId())
-                        .getSingleResult();
+                        Long nombreSinistres =
+                            hibernateSession.createQuery(
+                                "select count(s) from Sinistre s "
+                                + "where s.agentInstructeur.id = :id",
+                                Long.class
+                            )
+                            .setParameter("id", utilisateur.getId())
+                            .getSingleResult();
 
                         if (nombreSinistres > 0) {
-                            response.sendError(400,
-                                "Impossible de supprimer un agent qui gere des sinistres");
+                            response.sendError(
+                                400,
+                                "Impossible de supprimer un agent "
+                                + "qui gere des sinistres"
+                            );
                             return;
                         }
                     }
@@ -280,9 +365,16 @@ public class AdminServlet extends HttpServlet {
                 utilisateurDAO.delete(utilisateur);
 
             } catch (NumberFormatException e) {
-                response.sendError(400, "Identifiant invalide");
+                response.sendError(
+                    400, "Identifiant invalide"
+                );
                 return;
             }
+        }
+
+        else {
+            response.sendError(400, "Action inconnue");
+            return;
         }
 
         // Revenir a la liste des utilisateurs

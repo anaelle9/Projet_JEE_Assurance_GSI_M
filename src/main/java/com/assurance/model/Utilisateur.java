@@ -33,6 +33,14 @@ public abstract class Utilisateur implements Serializable {
     @Column(nullable = false)
     protected LocalDate dateCreation;
 
+    // Boolean nullable : les anciens comptes (NULL) restent actifs.
+    // Les nouveaux comptes sont actifs par defaut.
+    @Column(name = "actif")
+    protected Boolean actif = Boolean.TRUE;
+
+    public boolean isActif() { return !Boolean.FALSE.equals(actif); }
+    public void setActif(boolean actif) { this.actif = actif; }
+
     public Utilisateur() {
         this.dateCreation = LocalDate.now();
     }

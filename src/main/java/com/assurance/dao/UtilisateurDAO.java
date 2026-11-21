@@ -25,7 +25,9 @@ public class UtilisateurDAO extends AbstractHibernateDAO<Utilisateur, Long> {
 
     public Utilisateur authentifier(String email, String motDePasse) {
         Utilisateur user = findByEmail(email);
-        if (user != null && user.getMotDePasse() != null && user.getMotDePasse().equals(motDePasse)) {
+        if (user != null && user.isActif()
+                && user.getMotDePasse() != null
+                && user.getMotDePasse().equals(motDePasse)) {
             return user;
         }
         return null;
