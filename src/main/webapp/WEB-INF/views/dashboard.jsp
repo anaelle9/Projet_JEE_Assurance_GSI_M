@@ -249,6 +249,10 @@
                         Mes sinistres
 
                     </a>
+                    
+                    <a href="<%= ctx %>/client/assistant" class="btn-action btn-action-secondary">
+                        Assistant IA
+                    </a>
 
                 <% } %>
 

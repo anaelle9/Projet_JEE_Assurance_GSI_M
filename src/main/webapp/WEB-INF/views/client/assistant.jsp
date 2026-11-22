@@ -1,0 +1,117 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="java.util.List" %>
+<%@ page import="com.assurance.model.Utilisateur" %>
+<%
+    String ctx = request.getContextPath();
+    Utilisateur u = (Utilisateur) session.getAttribute("currentUser");
+    @SuppressWarnings("unchecked")
+    List<String[]> historique = (List<String[]>) session.getAttribute("historiqueChat");
+%>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant IA - Portail Assurance</title>
+    <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
+        <div class="nav-links">
+            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
+            <a href="<%= ctx %>/client/contrats" class="nav-link">Mes contrats</a>
+            <a href="<%= ctx %>/client/paiements" class="nav-link">Mes paiements</a>
+            <a href="<%= ctx %>/client/assistant" class="nav-link active">Assistant IA</a>
+            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="header-row">
+                <div>
+                    <h1 class="page-title">Assistant intelligent Assurance</h1>
+                    <p class="page-subtitle">Posez vos questions sur vos contrats, garanties, sinistres ou démarches</p>
+                </div>
+                <% if (historique != null && !historique.isEmpty()) { %>
+                    <a href="<%= ctx %>/client/assistant?reset=1" class="btn-action-secondary btn-small">
+                        Effacer l'historique
+                    </a>
+                <% } %>
+            </div>
+
+            <!-- Questions rapides exigées par le cahier des charges (Section 2.7) -->
+            <div style="margin-bottom: 20px;">
+                <div class="info-label" style="margin-bottom: 8px;">Questions fréquentes :</div>
+                <div class="action-links">
+                    <button type="button" class="btn-action-secondary btn-small"
+                            onclick="poserRapide('Quels sont mes contrats actifs ?')">
+                        Quels sont mes contrats actifs ?
+                    </button>
+                    <button type="button" class="btn-action-secondary btn-small"
+                            onclick="poserRapide('Quelles garanties possède mon assurance automobile ?')">
+                        Garanties assurance auto ?
+                    </button>
+                    <button type="button" class="btn-action-secondary btn-small"
+                            onclick="poserRapide('Où en est mon dernier sinistre ?')">
+                        Où en est mon dernier sinistre ?
+                    </button>
+                    <button type="button" class="btn-action-secondary btn-small"
+                            onclick="poserRapide('Comment déclarer un sinistre et quels documents fournir ?')">
+                        Déclarer un sinistre &amp; documents
+                    </button>
+                    <button type="button" class="btn-action-secondary btn-small"
+                            onclick="poserRapide('Quelle est la différence entre la responsabilité civile et la garantie vol et incendie ?')">
+                        Différence entre deux garanties
+                    </button>
+                </div>
+            </div>
+
+            <!-- Historique de la conversation -->
+            <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px;">
+                <% if (historique == null || historique.isEmpty()) { %>
+                    <div class="empty-state">
+                        Bonjour <%= (u != null) ? u.getPrenom() : "" %> ! Je suis votre assistant virtuel.
+                        Cliquez sur une question ci-dessus ou écrivez votre demande ci-dessous.
+                    </div>
+                <% } else {
+                    for (String[] echange : historique) { %>
+                        <div class="info-item" style="align-self: flex-end; max-width: 82%; background: #eff6ff; border-color: #bfdbfe;">
+                            <div class="info-label" style="color: #1d4ed8;">Vous</div>
+                            <div style="font-size: 14px; color: #0f172a; white-space: pre-line;"><%= echange[0] %></div>
+                        </div>
+                        <div class="info-item" style="align-self: flex-start; max-width: 88%; background: #f8fafc;">
+                            <div class="info-label" style="color: #059669;">Assistant IA</div>
+                            <div style="font-size: 14px; color: #0f172a; line-height: 1.55; white-space: pre-line;"><%= echange[1] %></div>
+                        </div>
+                <%  }
+                } %>
+            </div>
+
+            <!-- Formulaire d'envoi -->
+            <form id="chatForm" action="<%= ctx %>/client/assistant" method="post" class="form-row">
+                <div class="form-group">
+                    <label for="question">Votre question</label>
+                    <input type="text" id="question" name="question" class="form-control"
+                           placeholder="Ex: Quels sont mes contrats actifs ?" required autofocus>
+                </div>
+                <button type="submit" id="btnEnvoyer" class="btn-action"
+                        onclick="this.innerText='Analyse en cours...';">
+                    Envoyer
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function poserRapide(texte) {
+            document.getElementById('question').value = texte;
+            document.getElementById('btnEnvoyer').innerText = 'Analyse en cours...';
+            document.getElementById('chatForm').submit();
+        }
+    </script>
+
+</body>
+</html>
