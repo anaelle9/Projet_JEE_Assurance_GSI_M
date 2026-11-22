@@ -3,10 +3,16 @@ package com.assurance.controller;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
+import org.hibernate.Transaction;
 import org.hibernate.Session;
 
 import com.assurance.dao.TypeAssuranceDAO;
+import com.assurance.dao.GarantieDAO;
+import com.assurance.model.Garantie;
 import com.assurance.model.TypeAssurance;
 import com.assurance.util.HibernateUtil;
 
@@ -23,10 +29,12 @@ public class AdminAssuranceServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     private TypeAssuranceDAO typeDAO;
+    private GarantieDAO garantieDAO;
 
     @Override
     public void init() {
         typeDAO = new TypeAssuranceDAO();
+        garantieDAO = new GarantieDAO();
     }
 
     // Verifier si l'utilisateur est administrateur
@@ -71,9 +79,29 @@ public class AdminAssuranceServlet extends HttpServlet {
             }
         }
 
-        // Afficher toutes les assurances
-        List<TypeAssurance> assurances = typeDAO.findAll();
+        // Recuperer une garantie a modifier
+        else if ("modifierGarantie".equals(action)) {
+            try {
+                Long id = Long.parseLong(request.getParameter("id"));
+                Garantie garantie = garantieDAO.findById(id);
 
+                if (garantie == null) {
+                    response.sendError(404, "Garantie introuvable");
+                    return;
+                }
+
+                request.setAttribute("garantieAModifier", garantie);
+
+            } catch (NumberFormatException e) {
+                response.sendError(400, "Identifiant invalide");
+                return;
+            }
+        }
+
+        // Charger les associations avant de fermer la session Hibernate
+        List<TypeAssurance> assurances = typeDAO.findAllWithGaranties();
+
+        request.setAttribute("garanties", garantieDAO.findAll());
         request.setAttribute("assurances", assurances);
 
         request.getRequestDispatcher(
@@ -186,6 +214,171 @@ public class AdminAssuranceServlet extends HttpServlet {
             }
         }
 
+        // AJOUTER UNE GARANTIE
+        else if ("ajouterGarantie".equals(action)) {
+
+            String nom = request.getParameter("nom");
+            String description = request.getParameter("description");
+            String plafondTexte = request.getParameter("montantPlafond");
+
+            if (nom == null || nom.isBlank() ||
+                nom.trim().length() > 100) {
+
+                response.sendError(400, "Nom de garantie invalide");
+                return;
+            }
+
+            try {
+                double plafond = Double.parseDouble(plafondTexte);
+
+                if (!Double.isFinite(plafond) || plafond < 0) {
+                    response.sendError(400, "Plafond invalide");
+                    return;
+                }
+
+                if (garantieDAO.findByNom(nom.trim()).isPresent()) {
+                    response.sendError(400, "Nom de garantie deja utilise");
+                    return;
+                }
+
+                garantieDAO.save(
+                    new Garantie(nom.trim(), description, plafond)
+                );
+
+            } catch (NumberFormatException | NullPointerException e) {
+                response.sendError(400, "Plafond invalide");
+                return;
+            }
+        }
+
+        // MODIFIER UNE GARANTIE
+        // Attention : son plafond est commun a toutes les formules
+        else if ("modifierGarantie".equals(action)) {
+
+            try {
+                Long id = Long.parseLong(request.getParameter("id"));
+                String nom = request.getParameter("nom");
+                String description = request.getParameter("description");
+                String plafondTexte = request.getParameter("montantPlafond");
+
+                if (nom == null || nom.isBlank() ||
+                    nom.trim().length() > 100) {
+
+                    response.sendError(400, "Nom de garantie invalide");
+                    return;
+                }
+
+                double plafond = Double.parseDouble(plafondTexte);
+
+                if (!Double.isFinite(plafond) || plafond < 0) {
+                    response.sendError(400, "Plafond invalide");
+                    return;
+                }
+
+                Garantie garantie = garantieDAO.findById(id);
+
+                if (garantie == null) {
+                    response.sendError(404, "Garantie introuvable");
+                    return;
+                }
+
+                Garantie autre =
+                    garantieDAO.findByNom(nom.trim()).orElse(null);
+
+                if (autre != null && !autre.getId().equals(id)) {
+                    response.sendError(400, "Nom de garantie deja utilise");
+                    return;
+                }
+
+                garantie.setNom(nom.trim());
+                garantie.setDescription(description);
+                garantie.setMontantPlafond(plafond);
+
+                garantieDAO.update(garantie);
+
+            } catch (NumberFormatException | NullPointerException e) {
+                response.sendError(
+                    400, "Identifiant ou plafond invalide"
+                );
+                return;
+            }
+        }
+
+        // ENREGISTRER LES GARANTIES D'UNE ASSURANCE
+        else if ("enregistrerGaranties".equals(action)) {
+
+            try {
+                Long id = Long.parseLong(request.getParameter("id"));
+                String[] valeurs =
+                    request.getParameterValues("garantieIds");
+
+                Set<Long> ids = new LinkedHashSet<>();
+
+                if (valeurs != null) {
+                    for (String valeur : valeurs) {
+                        ids.add(Long.parseLong(valeur));
+                    }
+                }
+
+                // Une transaction unique pour les associations
+                try (Session hibernateSession =
+                        HibernateUtil.getSessionFactory().openSession()) {
+
+                    Transaction transaction =
+                        hibernateSession.beginTransaction();
+
+                    try {
+                        TypeAssurance assurance =
+                            hibernateSession.get(TypeAssurance.class, id);
+
+                        if (assurance == null) {
+                            transaction.rollback();
+                            response.sendError(
+                                404, "Assurance introuvable"
+                            );
+                            return;
+                        }
+
+                        List<Garantie> selections = new ArrayList<>();
+
+                        for (Long garantieId : ids) {
+                            Garantie garantie =
+                                hibernateSession.get(
+                                    Garantie.class, garantieId
+                                );
+
+                            if (garantie == null) {
+                                transaction.rollback();
+                                response.sendError(
+                                    400,
+                                    "Garantie inconnue : " + garantieId
+                                );
+                                return;
+                            }
+
+                            selections.add(garantie);
+                        }
+
+                        // Remplacer les anciennes associations
+                        assurance.getGaranties().clear();
+                        assurance.getGaranties().addAll(selections);
+
+                        transaction.commit();
+
+                    } catch (RuntimeException e) {
+                        if (transaction.isActive()) {
+                            transaction.rollback();
+                        }
+                        throw e;
+                    }
+                }
+
+            } catch (NumberFormatException | NullPointerException e) {
+                response.sendError(400, "Identifiant invalide");
+                return;
+            }
+        }
+
         // SUPPRIMER UNE ASSURANCE
         else if ("supprimerAssurance".equals(action)) {
 
@@ -199,7 +392,7 @@ public class AdminAssuranceServlet extends HttpServlet {
                     return;
                 }
 
-                // Verifier si des contrats utilisent cette assurance
+                // Ne pas supprimer une assurance utilisee
                 try (Session session =
                         HibernateUtil.getSessionFactory().openSession()) {
 
@@ -212,9 +405,11 @@ public class AdminAssuranceServlet extends HttpServlet {
                     .getSingleResult();
 
                     if (nombreContrats > 0) {
-                        response.sendError(400,
+                        response.sendError(
+                            400,
                             "Impossible de supprimer cette assurance : "
-                            + "des contrats sont associes");
+                            + "des contrats sont associes"
+                        );
                         return;
                     }
                 }
@@ -232,7 +427,6 @@ public class AdminAssuranceServlet extends HttpServlet {
             return;
         }
 
-        // Retour vers la liste
         response.sendRedirect(
             request.getContextPath() + "/admin/assurances"
         );
