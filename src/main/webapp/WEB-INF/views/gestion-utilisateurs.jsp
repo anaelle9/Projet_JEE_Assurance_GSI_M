@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.assurance.model.Utilisateur" %>
@@ -37,15 +36,9 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
-            <a href="<%= ctx %>/admin/utilisateurs" class="nav-link active">Utilisateurs</a>
-            <a href="<%= ctx %>/admin/assurances" class="nav-link">Assurances</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </div>
-    </nav>
+    <jsp:include page="/WEB-INF/views/includes/navbar-admin.jsp">
+        <jsp:param name="activePage" value="utilisateurs" />
+    </jsp:include>
 
     <div class="container wide">
 
@@ -194,16 +187,20 @@
                         <input type="password" name="motDePasse" class="form-control" required>
                     </div>
                     <div class="form-group">
-                        <label>Téléphone</label>
-                        <input type="text" name="telephone" class="form-control">
+                        <label>Téléphone (10 chiffres)</label>
+                        <input type="text" name="telephone" class="form-control"
+                               maxlength="10" pattern="0[0-9]{9}" placeholder="0601020304"
+                               title="10 chiffres commençant par 0">
                     </div>
                     <div class="form-group">
                         <label>Adresse</label>
                         <input type="text" name="adresse" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label>Numéro de sécurité sociale</label>
-                        <input type="text" name="numeroSecuriteSociale" class="form-control">
+                        <label>Numéro de sécurité sociale (13 à 15 chiffres)</label>
+                        <input type="text" name="numeroSecuriteSociale" class="form-control"
+                               maxlength="15" pattern="[0-9]{13,15}" placeholder="1800175000001"
+                               title="13 à 15 chiffres">
                     </div>
                 </div>
 

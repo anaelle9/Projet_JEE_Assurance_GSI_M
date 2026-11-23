@@ -73,7 +73,9 @@ public class AssistantServlet extends HttpServlet {
             }
 
             String reponse = aiService.poserQuestion(currentUser, question.trim());
-            historique.add(new String[]{question.trim(), reponse});
+            String safeQuestion = question.trim().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+            String safeReponse = reponse.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+            historique.add(new String[]{safeQuestion, safeReponse});
             session.setAttribute("historiqueChat", historique);
         }
 

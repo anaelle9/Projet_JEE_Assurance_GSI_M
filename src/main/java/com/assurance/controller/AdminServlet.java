@@ -1,4 +1,3 @@
-
 package com.assurance.controller;
 
 import java.io.IOException;
@@ -126,6 +125,16 @@ public class AdminServlet extends HttpServlet {
                 return;
             }
 
+            if (telephone != null && !telephone.isBlank() && !telephone.trim().matches("^0[0-9]{9}$")) {
+                response.sendError(400, "Telephone invalide (10 chiffres commencant par 0)");
+                return;
+            }
+
+            if (numeroSS != null && !numeroSS.isBlank() && !numeroSS.trim().matches("^[0-9]{13,15}$")) {
+                response.sendError(400, "Numero de securite sociale invalide (13 a 15 chiffres)");
+                return;
+            }
+
             if (utilisateurDAO.findByEmail(email.trim()) != null) {
                 response.sendError(400, "Cet email existe deja");
                 return;
@@ -136,9 +145,9 @@ public class AdminServlet extends HttpServlet {
                 prenom.trim(),
                 email.trim(),
                 motDePasse,
-                telephone,
-                adresse,
-                numeroSS
+                (telephone != null) ? telephone.trim() : null,
+                (adresse != null) ? adresse.trim() : null,
+                (numeroSS != null) ? numeroSS.trim() : null
             );
 
             ClientDAO clientDAO = new ClientDAO();

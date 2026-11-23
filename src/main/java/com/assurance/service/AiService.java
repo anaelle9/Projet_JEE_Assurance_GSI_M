@@ -191,14 +191,24 @@ public class AiService {
         StringBuilder sb = new StringBuilder();
         if (q.contains("contrat") || q.contains("garantie")) {
             List<Contrat> contrats = contratDAO.findByClientId(client.getId());
-            sb.append("Voici le récapitulatif de vos contrats et garanties :\n");
-            for (Contrat c : contrats) {
-                sb.append("• ").append(c.getNumeroContrat()).append(" (").append(c.getTypeAssurance().getNom())
-                  .append(" - ").append(c.getStatut()).append(") : ");
-                for (Garantie g : c.getGaranties()) {
-                    sb.append(g.getNom()).append(", ");
+            if (contrats.isEmpty()) {
+                sb.append("Vous n'avez aucun contrat enregistré à ce jour.\n");
+            } else {
+                sb.append("Voici le récapitulatif de vos contrats et garanties :\n");
+                for (Contrat c : contrats) {
+                    String formule = (c.getTypeAssurance() != null) ? c.getTypeAssurance().getNom() : "Formule";
+                    sb.append("• ").append(c.getNumeroContrat()).append(" (").append(formule)
+                      .append(" - ").append(c.getStatut()).append(") : ");
+                    if (c.getGaranties() != null && !c.getGaranties().isEmpty()) {
+                        for (int i = 0; i < c.getGaranties().size(); i++) {
+                            if (i > 0) sb.append(", ");
+                            sb.append(c.getGaranties().get(i).getNom());
+                        }
+                    } else {
+                        sb.append("Aucune garantie");
+                    }
+                    sb.append("\n");
                 }
-                sb.append("\n");
             }
         } else if (q.contains("sinistre") && (q.contains("où") || q.contains("ou") || q.contains("dernier") || q.contains("état") || q.contains("etat"))) {
             List<Sinistre> sinistres = sinistreDAO.findByClientIdAvecDetails(client.getId());
@@ -218,7 +228,6 @@ public class AiService {
         sb.append("\n\n").append(info);
         return sb.toString();
     }
-
     private String chargerApiKey() {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("ai.properties")) {
             if (is != null) {

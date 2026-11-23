@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="com.assurance.model.TypeAssurance" %>
@@ -44,16 +43,9 @@
 </head>
 <body>
 
-    <!-- NAVIGATION EXISTANTE -->
-    <nav class="navbar">
-        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
-            <a href="<%= ctx %>/admin/utilisateurs" class="nav-link">Utilisateurs</a>
-            <a href="<%= ctx %>/admin/assurances" class="nav-link active">Assurances</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </div>
-    </nav>
+    <jsp:include page="/WEB-INF/views/includes/navbar-admin.jsp">
+        <jsp:param name="activePage" value="assurances" />
+    </jsp:include>
 
     <div class="container wide">
 
@@ -64,8 +56,8 @@
                     <h1 class="page-title">Administration des formules d'assurance</h1>
                     <p class="page-subtitle">Configurez les formules, les garanties et leurs plafonds</p>
                 </div>
-                <a href="<%= ctx %>/admin/utilisateurs"
-                   class="btn-action btn-action-secondary">Retour aux utilisateurs</a>
+                <a href="<%= ctx %>/dashboard"
+                   class="btn-action btn-action-secondary">Retour au tableau de bord</a>
             </div>
 
             <% if (assurances != null && !assurances.isEmpty()) { %>
@@ -140,8 +132,7 @@
                 </p>
 
                 <% for (TypeAssurance assurance : assurances) { %>
-                    <div id="garanties-assurance-<%= assurance.getId() %>"
-                         style="margin:18px 0;">
+                    <div id="garanties-assurance-<%= assurance.getId() %>" class="formule-garanties-block">
 
                         <h3><%= afficher(assurance.getNom()) %></h3>
 
@@ -149,32 +140,34 @@
                             <input type="hidden" name="action" value="enregistrerGaranties">
                             <input type="hidden" name="id" value="<%= assurance.getId() %>">
 
-                            <% if (garanties != null && !garanties.isEmpty()) { %>
-                                <% for (Garantie garantie : garanties) { %>
-                                    <%
-                                        boolean cochee = false;
+                            <div class="formule-garanties-options">
+                                <% if (garanties != null && !garanties.isEmpty()) { %>
+                                    <% for (Garantie garantie : garanties) { %>
+                                        <%
+                                            boolean cochee = false;
 
-                                        for (Garantie associee : assurance.getGaranties()) {
-                                            if (associee.getId().equals(garantie.getId())) {
-                                                cochee = true;
-                                                break;
+                                            for (Garantie associee : assurance.getGaranties()) {
+                                                if (associee.getId().equals(garantie.getId())) {
+                                                    cochee = true;
+                                                    break;
+                                                }
                                             }
-                                        }
-                                    %>
+                                        %>
 
-                                    <label style="display:inline-block; margin:6px 16px 6px 0;">
-                                        <input type="checkbox"
-                                               name="garantieIds"
-                                               value="<%= garantie.getId() %>"
-                                               <%= cochee ? "checked" : "" %>>
+                                        <label style="display:inline-block; margin:6px 16px 6px 0;">
+                                            <input type="checkbox"
+                                                   name="garantieIds"
+                                                   value="<%= garantie.getId() %>"
+                                                   <%= cochee ? "checked" : "" %>>
 
-                                        <%= afficher(garantie.getNom()) %>
-                                        (<%= String.format("%.2f €", garantie.getMontantPlafond()) %>)
-                                    </label>
+                                            <%= afficher(garantie.getNom()) %>
+                                            (<%= String.format("%.2f €", garantie.getMontantPlafond()) %>)
+                                        </label>
+                                    <% } %>
+                                <% } else { %>
+                                    <p>Aucune garantie créée pour le moment.</p>
                                 <% } %>
-                            <% } else { %>
-                                <p>Aucune garantie créée pour le moment.</p>
-                            <% } %>
+                            </div>
 
                             <div>
                                 <button type="submit" class="btn-action">
