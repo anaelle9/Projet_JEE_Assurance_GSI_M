@@ -21,16 +21,13 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
-            <a href="<%= ctx %>/agent/contrats" class="nav-link active">Contrats</a>
-            <a href="<%= ctx %>/agent/sinistres" class="nav-link">Sinistres</a>
-            <a href="<%= ctx %>/agent/remboursements" class="nav-link">Remboursements</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </div>
-    </nav>
+    <%
+    Utilisateur navU = (Utilisateur) session.getAttribute("currentUser");
+    String navFile = (navU != null && navU.getRole() == Role.ADMIN)
+            ? "/WEB-INF/views/includes/navbar-admin.jsp"
+            : "/WEB-INF/views/includes/navbar-agent.jsp";
+	%>
+	<jsp:include page="<%= navFile %>"><jsp:param name="activePage" value="contrats"/></jsp:include>
 
     <div class="container wide">
         <% if ("ok".equals(request.getParameter("msg"))) { %>

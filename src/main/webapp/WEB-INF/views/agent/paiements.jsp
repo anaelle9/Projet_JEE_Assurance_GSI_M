@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List, com.assurance.model.Paiement" %>
+<%@ page import="java.util.List, com.assurance.model.Paiement, com.assurance.model.Utilisateur, com.assurance.model.Role" %>
 <%
     List<Paiement> paiements = (List<Paiement>) request.getAttribute("paiements");
     String ctx = request.getContextPath();
@@ -13,15 +13,13 @@
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
-    <header class="navbar">
-        <a class="navbar-brand" href="<%= ctx %>/dashboard">Portail Assurance</a>
-        <nav class="nav-links">
-            <a href="<%= ctx %>/agent/remboursements">Remboursements</a>
-            <a href="<%= ctx %>/dashboard">Tableau de bord</a>
-            <a href="<%= ctx %>/agent/sinistres">Sinistres</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </nav>
-    </header>
+    <%
+		    Utilisateur navU = (Utilisateur) session.getAttribute("currentUser");
+		    String navFile = (navU != null && navU.getRole() == Role.ADMIN)
+		            ? "/WEB-INF/views/includes/navbar-admin.jsp"
+		            : "/WEB-INF/views/includes/navbar-agent.jsp";
+		%>
+		<jsp:include page="<%= navFile %>"><jsp:param name="activePage" value="paiements"/></jsp:include>
 
     <main class="container wide">
         <section class="card">

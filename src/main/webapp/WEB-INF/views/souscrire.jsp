@@ -16,15 +16,9 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <a href="<%= ctx %>/dashboard" class="navbar-brand">Portail Assurance</a>
-        <div class="nav-links">
-            <a href="<%= ctx %>/dashboard" class="nav-link">Tableau de bord</a>
-            <a href="<%= ctx %>/client/contrats" class="nav-link active">Mes contrats</a>
-            <a href="<%= ctx %>/client/paiements" class="nav-link">Mes paiements</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </div>
-    </nav>
+    <jsp:include page="/WEB-INF/views/includes/navbar-client.jsp">
+    <jsp:param name="activePage" value="contrats"/>
+    </jsp:include>
 
     <div class="container">
         <div class="card">

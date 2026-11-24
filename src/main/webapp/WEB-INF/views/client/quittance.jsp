@@ -15,10 +15,11 @@
 <body>
     <header class="navbar no-print">
         <a class="navbar-brand" href="<%= ctx %>/dashboard">Portail Assurance</a>
-        <nav class="nav-links">
-            <a href="<%= ctx %>/client/paiements">Mes paiements</a>
-            <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-        </nav>
+        
+        <jsp:include page="/WEB-INF/views/includes/navbar-client.jsp">
+        <jsp:param name="activePage" value="paiements"/>
+        </jsp:include>
+        
     </header>
 
     <main class="container">

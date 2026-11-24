@@ -17,14 +17,13 @@
 </head>
 <body>
 
-    <nav class="navbar">
-        <div class="navbar-brand">
-            Portail Assurance
-        </div>
-        <a href="<%= ctx %>/logout" class="btn-logout">
-            Se déconnecter
-        </a>
-    </nav>
+    <% if (role == Role.ADMIN) { %>
+	    <jsp:include page="/WEB-INF/views/includes/navbar-admin.jsp"><jsp:param name="activePage" value="dashboard"/></jsp:include>
+	<% } else if (role == Role.AGENT) { %>
+	    <jsp:include page="/WEB-INF/views/includes/navbar-agent.jsp"><jsp:param name="activePage" value="dashboard"/></jsp:include>
+	<% } else { %>
+	    <jsp:include page="/WEB-INF/views/includes/navbar-client.jsp"><jsp:param name="activePage" value="dashboard"/></jsp:include>
+	<% } %>
 
     <div class="container">
         <div class="profile-card">
@@ -162,6 +161,7 @@
                     <a href="<%= ctx %>/agent/statistiques" class="btn-action btn-action-secondary">
                         Statistiques &amp; KPIs
                     </a>
+         
                 <% } %>
 
                 <% if (role == Role.ADMIN) { %>

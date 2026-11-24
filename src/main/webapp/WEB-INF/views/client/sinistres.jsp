@@ -32,15 +32,10 @@
     <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <a class="navbar-brand" href="<%= ctx %>/dashboard">Portail Assurance</a>
-        <div class="nav-links">
-            <a href="<%= ctx %>/dashboard">Tableau de bord</a>
-            <a href="<%= ctx %>/client/contrats">Mes contrats</a>
-            <a href="<%= ctx %>/client/sinistres" class="active">Mes sinistres</a>
-        </div>
-        <a href="<%= ctx %>/logout" class="btn-logout">Se déconnecter</a>
-    </nav>
+
+    <jsp:include page="/WEB-INF/views/includes/navbar-client.jsp">
+    <jsp:param name="activePage" value="sinistres"/>
+    </jsp:include>
 
     <main class="container wide">
         <div class="header-row">
