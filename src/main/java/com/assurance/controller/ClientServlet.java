@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -90,8 +89,7 @@ public class ClientServlet extends HttpServlet {
 
                 LocalDate dateDebut = LocalDate.now();
                 LocalDate dateFin = dateDebut.plusMonths(dureeMois);
-                String numeroContrat = "CTR-" + LocalDate.now().getYear() + "-"
-                        + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+                String numeroContrat = Contrat.genererNumero();
 
                 Contrat nouveauContrat = new Contrat(
                         numeroContrat,

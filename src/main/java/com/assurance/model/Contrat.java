@@ -68,6 +68,12 @@ public class Contrat implements Serializable {
         this.typeAssurance = typeAssurance;
     }
 
+    // Numéro unique de contrat, partagé par la souscription client et la création agent
+    public static String genererNumero() {
+        return "CTR-" + LocalDate.now().getYear() + "-"
+                + java.util.UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+    }
+
     // Méthodes métier du diagramme
     public void activer() {
         this.statut = StatutContrat.ACTIF;

@@ -10,6 +10,7 @@
         <a href="<%= navCtx %>/dashboard" class="nav-link <%= "dashboard".equals(activePage) ? "active" : "" %>">Tableau de bord</a>
         <a href="<%= navCtx %>/admin/utilisateurs" class="nav-link <%= "utilisateurs".equals(activePage) ? "active" : "" %>">Utilisateurs</a>
         <a href="<%= navCtx %>/admin/assurances" class="nav-link <%= "assurances".equals(activePage) ? "active" : "" %>">Assurances</a>
+        <a href="<%= navCtx %>/agent/clients" class="nav-link <%= "clients".equals(activePage) ? "active" : "" %>">Clients</a>
         <a href="<%= navCtx %>/agent/contrats" class="nav-link <%= "contrats".equals(activePage) ? "active" : "" %>">Contrats</a>
         <a href="<%= navCtx %>/agent/remboursements" class="nav-link <%= "remboursements".equals(activePage) ? "active" : "" %>">Remboursements</a>
         <a href="<%= navCtx %>/agent/sinistres" class="nav-link <%= "sinistres".equals(activePage) ? "active" : "" %>">Sinistres</a>

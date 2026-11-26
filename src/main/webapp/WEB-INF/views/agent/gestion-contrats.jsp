@@ -30,8 +30,11 @@
 	<jsp:include page="<%= navFile %>"><jsp:param name="activePage" value="contrats"/></jsp:include>
 
     <div class="container wide">
-        <% if ("ok".equals(request.getParameter("msg"))) { %>
+        <% String msg = request.getParameter("msg"); %>
+        <% if ("ok".equals(msg) || "modifie".equals(msg)) { %>
             <div class="alert alert-success">Le contrat a été mis à jour avec succès.</div>
+        <% } else if ("cree".equals(msg)) { %>
+            <div class="alert alert-success">Le contrat a été créé avec succès.</div>
         <% } %>
 
         <div class="card">
@@ -40,6 +43,7 @@
                     <h1 class="page-title">Gestion des contrats &amp; garanties</h1>
                     <p class="page-subtitle">Recherchez un contrat, gérez son statut ou associez des garanties</p>
                 </div>
+                <a href="<%= ctx %>/agent/contrats?action=nouveau" class="btn-action">+ Nouveau contrat</a>
             </div>
 
             <form action="<%= ctx %>/agent/contrats" method="get" class="form-row" style="margin-bottom: 24px;">
@@ -81,7 +85,7 @@
                                         <span class="muted"><%= String.format("%.2f € / an", c.getPrime()) %></span>
                                     </td>
                                     <td>
-                                        <strong><%= c.getClient().getPrenom() + " " + c.getClient().getNom() %></strong><br>
+                                        <a href="<%= ctx %>/agent/clients?id=<%= c.getClient().getId() %>"><strong><%= c.getClient().getPrenom() + " " + c.getClient().getNom() %></strong></a><br>
                                         <span class="muted"><%= c.getClient().getEmail() %></span>
                                     </td>
                                     <td>
@@ -127,6 +131,9 @@
                                     </td>
                                     <td>
                                         <div class="action-links">
+                                            <% if (st != StatutContrat.RESILIE) { %>
+                                                <a href="<%= ctx %>/agent/contrats?action=modifier&amp;id=<%= c.getId() %>" class="btn-action-secondary btn-small">Modifier</a>
+                                            <% } %>
                                             <% if (st != StatutContrat.ACTIF && st != StatutContrat.RESILIE) { %>
                                                 <form action="<%= ctx %>/agent/contrats" method="post" style="display:inline;">
                                                     <input type="hidden" name="action" value="activer">

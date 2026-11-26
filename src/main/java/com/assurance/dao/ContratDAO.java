@@ -5,7 +5,9 @@ import com.assurance.model.StatutContrat;
 import org.hibernate.Session;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
@@ -144,6 +146,21 @@ public class ContratDAO extends AbstractHibernateDAO<Contrat, Long> {
                 .setParameter("limite", today.plusDays(jours))
                 .getResultList();
         }
+    }
+
+    // Nombre de contrats par client : clé = id du client
+    public Map<Long, Long> compterParClient() {
+        Map<Long, Long> resultat = new HashMap<>();
+        try (Session session = getSession()) {
+            List<Object[]> rows = session.createQuery(
+                    "select c.client.id, count(c) from Contrat c group by c.client.id",
+                    Object[].class)
+                .getResultList();
+            for (Object[] row : rows) {
+                resultat.put((Long) row[0], (Long) row[1]);
+            }
+        }
+        return resultat;
     }
 
     public Optional<Contrat> findByNumero(String numeroContrat) {
