@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="java.util.List, java.util.Map, java.util.Locale" %>
 <%@ page import="java.time.format.DateTimeFormatter" %>
-<%@ page import="com.assurance.model.Sinistre, com.assurance.model.StatutSinistre, com.assurance.model.Client, com.assurance.model.Agent, com.assurance.model.Utilisateur, com.assurance.model.Role"%>
+<%@ page import="com.assurance.model.Sinistre, com.assurance.model.StatutSinistre, com.assurance.model.Client, com.assurance.model.Agent, com.assurance.model.Utilisateur, com.assurance.model.Role, com.assurance.model.TypeSinistre"%>
 <%!
     // Échappement HTML : protège la page contre l'injection de code (XSS)
     private static String esc(Object value) {
@@ -25,6 +25,15 @@
         return (montant == null) ? "-" : String.format("%.2f €", montant);
     }
 
+    // Construit l'URL de la liste en gardant les filtres statut et type (null = pas de filtre)
+    private static String urlSinistres(String ctx, String statut, String type) {
+        StringBuilder sb = new StringBuilder(ctx).append("/agent/sinistres");
+        String sep = "?";
+        if (statut != null) { sb.append(sep).append("statut=").append(statut); sep = "&"; }
+        if (type != null) { sb.append(sep).append("type=").append(type); }
+        return sb.toString();
+    }
+
     private static String libelle(Object e) {
         return (e == null) ? "-" : e.toString().replace('_', ' ');
     }
@@ -43,6 +52,12 @@
     String errorMessage = (String) request.getAttribute("errorMessage");
     DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     String filtreParam = (filtre != null) ? "&statut=" + filtre.name() : "";
+    TypeSinistre typeFiltre = (TypeSinistre) request.getAttribute("typeFiltre");
+    @SuppressWarnings("unchecked")
+    Map<TypeSinistre, Integer> compteursType = (Map<TypeSinistre, Integer>) request.getAttribute("compteursType");
+    String typeName = (typeFiltre != null) ? typeFiltre.name() : null;
+    String statutName = (filtre != null) ? filtre.name() : null;
+    String typeParam = (typeFiltre != null) ? "&type=" + typeFiltre.name() : "";
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -89,7 +104,7 @@
                         &nbsp;Déclaré le <%= (sel.getDateDeclaration() != null) ? sel.getDateDeclaration().format(fmt) : "-" %>
                     </p>
                 </div>
-                <a class="btn-action-secondary" href="<%= ctx %>/agent/sinistres<%= (filtre != null) ? "?statut=" + filtre.name() : "" %>">Fermer</a>
+                <a class="btn-action-secondary" href="<%= urlSinistres(ctx, statutName, typeName) %>">Fermer</a>
             </div>
 
             <div class="info-grid">
@@ -193,15 +208,27 @@
 
             <!-- Compteurs par statut (même grille que le tableau de bord), cliquables pour filtrer -->
             <div class="info-grid">
-                <a href="<%= ctx %>/agent/sinistres" class="info-item <%= (filtre == null) ? "active" : "" %>">
+                <a href="<%= urlSinistres(ctx, null, typeName) %>" class="info-item <%= (filtre == null) ? "active" : "" %>">
                     <div class="info-label">Tous</div>
                     <div class="info-value"><%= (total != null) ? total : 0 %></div>
                 </a>
                 <% for (StatutSinistre s : StatutSinistre.values()) { %>
-                    <a href="<%= ctx %>/agent/sinistres?statut=<%= s.name() %>"
+                    <a href="<%= urlSinistres(ctx, s.name(), typeName) %>"
                        class="info-item <%= (s == filtre) ? "active" : "" %>">
                         <div class="info-label"><%= libelle(s) %></div>
                         <div class="info-value"><%= (compteurs != null) ? compteurs.get(s) : 0 %></div>
+                    </a>
+                <% } %>
+            </div>
+
+            <!-- Filtre par type de sinistre (se combine avec le filtre par statut) -->
+            <div class="action-links" style="margin-bottom: 16px;">
+                <a href="<%= urlSinistres(ctx, statutName, null) %>"
+                   class="<%= (typeFiltre == null) ? "btn-action" : "btn-action-secondary" %> btn-small">Tous les types</a>
+                <% for (TypeSinistre t : TypeSinistre.values()) { %>
+                    <a href="<%= urlSinistres(ctx, statutName, t.name()) %>"
+                       class="<%= (t == typeFiltre) ? "btn-action" : "btn-action-secondary" %> btn-small">
+                        <%= libelle(t) %> (<%= (compteursType != null) ? compteursType.get(t) : 0 %>)
                     </a>
                 <% } %>
             </div>
@@ -240,7 +267,7 @@
                             <td><%= euros(s.getMontantEstime()) %></td>
                             <td><span class="badge badge-<%= s.getStatut().name() %>"><%= libelle(s.getStatut()) %></span></td>
                             <td>
-                                <a href="<%= ctx %>/agent/sinistres?id=<%= s.getId() %><%= filtreParam %>"
+                                <a href="<%= ctx %>/agent/sinistres?id=<%= s.getId() %><%= filtreParam %><%= typeParam %>"
                                    class="<%= aTraiter ? "btn-action" : "btn-action-secondary" %> btn-small">
                                     <%= aTraiter ? "Traiter" : "Voir" %>
                                 </a>

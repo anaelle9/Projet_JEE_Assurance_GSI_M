@@ -16,6 +16,7 @@ import com.assurance.dao.SinistreDAO;
 import com.assurance.model.Agent;
 import com.assurance.model.Sinistre;
 import com.assurance.model.StatutSinistre;
+import com.assurance.model.TypeSinistre;
 import com.assurance.model.Utilisateur;
 
 /**
@@ -42,6 +43,7 @@ public class AgentServlet extends HttpServlet {
 
         // Filtre par statut (optionnel)
         StatutSinistre filtre = parseStatut(request.getParameter("statut"));
+        TypeSinistre typeFiltre = parseType(request.getParameter("type"));
         List<Sinistre> sinistres = sinistreDAO.findAllAvecDetails(filtre);
 
         // Compteurs par statut pour les onglets de filtre
@@ -69,7 +71,25 @@ public class AgentServlet extends HttpServlet {
             }
         }
 
+        // Compteurs par type (dans le filtre de statut en cours)
+        Map<TypeSinistre, Integer> compteursType = new EnumMap<>(TypeSinistre.class);
+        for (TypeSinistre t : TypeSinistre.values()) {
+            compteursType.put(t, 0);
+        }
+        for (Sinistre s : sinistres) {
+            compteursType.merge(s.getTypeSinistre(), 1, Integer::sum);
+        }
+
+        // Filtre par type (optionnel)
+        if (typeFiltre != null) {
+            sinistres = sinistres.stream()
+                    .filter(s -> s.getTypeSinistre() == typeFiltre)
+                    .toList();
+        }
+
         request.setAttribute("sinistres", sinistres);
+        request.setAttribute("compteursType", compteursType);
+        request.setAttribute("typeFiltre", typeFiltre);
         request.setAttribute("compteurs", compteurs);
         request.setAttribute("totalSinistres", tous.size());
         request.setAttribute("filtre", filtre);
@@ -186,6 +206,15 @@ public class AgentServlet extends HttpServlet {
             redirect += "?id=" + id;
         }
         response.sendRedirect(redirect);
+    }
+
+    private static TypeSinistre parseType(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return TypeSinistre.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static StatutSinistre parseStatut(String value) {
