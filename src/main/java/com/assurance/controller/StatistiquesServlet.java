@@ -11,7 +11,6 @@ import com.assurance.model.Role;
 import com.assurance.model.StatutContrat;
 import com.assurance.model.StatutPaiement;
 import com.assurance.model.StatutSinistre;
-import com.assurance.model.TypeSinistre;
 import com.assurance.model.Utilisateur;
 import com.assurance.util.HibernateUtil;
 
@@ -77,14 +76,6 @@ public class StatistiquesServlet extends HttpServlet {
                 sinistresParStatut.put(st.name(), nb);
             }
 
-            Map<String, Long> sinistresParType = new LinkedHashMap<>();
-            for (TypeSinistre ts : TypeSinistre.values()) {
-                Long nb = hb.createQuery("select count(s) from Sinistre s where s.typeSinistre = :ts", Long.class)
-                        .setParameter("ts", ts)
-                        .getSingleResult();
-                sinistresParType.put(ts.name(), nb);
-            }
-
             // 5. Indicateurs financiers (Chiffre d'affaires, primes actives, indemnisations)
             Double chiffreAffaires = hb.createQuery(
                     "select coalesce(sum(p.montant), 0) from Paiement p where p.statut = :st", Double.class)
@@ -119,7 +110,6 @@ public class StatistiquesServlet extends HttpServlet {
             request.setAttribute("primesParType", primesParType);
             request.setAttribute("totalSinistres", totalSinistres);
             request.setAttribute("sinistresParStatut", sinistresParStatut);
-            request.setAttribute("sinistresParType", sinistresParType);
             request.setAttribute("chiffreAffaires", chiffreAffaires);
             request.setAttribute("paiementsEnAttente", paiementsEnAttente);
             request.setAttribute("primesAnnuellesActives", primesAnnuellesActives);

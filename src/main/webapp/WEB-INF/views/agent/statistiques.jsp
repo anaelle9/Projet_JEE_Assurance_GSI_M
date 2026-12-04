@@ -24,8 +24,6 @@
     Map<String, Double> primesParType = (Map<String, Double>) request.getAttribute("primesParType");
     @SuppressWarnings("unchecked")
     Map<String, Long> sinistresParStatut = (Map<String, Long>) request.getAttribute("sinistresParStatut");
-    @SuppressWarnings("unchecked")
-    Map<String, Long> sinistresParType = (Map<String, Long>) request.getAttribute("sinistresParType");
 
     double chiffreAffaires = (Double) request.getAttribute("chiffreAffaires");
     double paiementsEnAttente = (Double) request.getAttribute("paiementsEnAttente");
@@ -196,29 +194,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-
-        <!-- SINISTRES PAR TYPE -->
-        <div class="card">
-            <h2>Sinistres par type</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Type de sinistre</th>
-                            <th>Nombre de sinistres</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% for (Map.Entry<String, Long> entry : sinistresParType.entrySet()) { %>
-                            <tr>
-                                <td><strong><%= entry.getKey().replace('_', ' ') %></strong></td>
-                                <td><%= entry.getValue() %></td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>
